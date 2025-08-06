@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veterinaria Exóticos - Recordatorios Médicos</title>
+    <style>
+        :root {
+            --reptil: #27ae60;
+            --ave: #f39c12;
+            --mamifero: #3498db;
+            --anfibio: #8e44ad;
+            --pez: #16a085;
+            --invertebrado: #e74c3c;
+            --other: #95a5a6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .menu button {
+            padding: 10px 15px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .menu button:hover {
+            background-color: #34495e;
+        }
+        .form-container {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .form-container.active {
+            display: block;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button.delete {
+            background-color: #e74c3c;
+        }
+        button.complete {
+            background-color: #f39c12;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+        .status-pending {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .status-completed {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+            color: white;
+        }
+        .badge-reptil { background-color: var(--reptil); }
+        .badge-ave { background-color: var(--ave); }
+        .badge-mamifero { background-color: var(--mamifero); }
+        .badge-anfibio { background-color: var(--anfibio); }
+        .badge-pez { background-color: var(--pez); }
+        .badge-invertebrado { background-color: var(--invertebrado); }
+        .badge-other { background-color: var(--other); }
+        
+        .badge-vacuna { background-color: #9b59b6; }
+        .badge-consulta { background-color: #3498db; }
+        .badge-desparasitacion { background-color: #e67e22; }
+        .badge-cirugia { background-color: #e74c3c; }
+        .badge-dieta { background-color: #16a085; }
+        .badge-habitat { background-color: #27ae60; }
+        .badge-otro { background-color: #95a5a6; }
+        
+        .species-icon {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        .special-requirements {
+            background-color: #fffde7;
+            padding: 10px;
+            border-left: 4px solid #fbc02d;
+            margin: 10px 0;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            background-color: #ddd;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦎🐍🦜 Veterinaria Exóticos - Recordatorios Médicos</h1>
+        
+        <div class="menu">
+            <button onclick="showSection('mascotas')">Mascotas</button>
+            <button onclick="showSection('agregar-mascota')">Agregar Mascota</button>
+            <button onclick="showSection('recordatorios')">Recordatorios</button>
+            <button onclick="showSection('agregar-recordatorio')">Agregar Recordatorio</button>
+            <button onclick="showSection('proximos-eventos')">Próximos Eventos</button>
+        </div>
+        
+        <!-- Sección de listado de mascotas -->
+        <div id="mascotas" class="form-container active">
+            <h2>Mascotas Exóticas Registradas</h2>
+            <table id="tabla-mascotas">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Especie</th>
+                        <th>Tipo</th>
+                        <th>Edad</th>
+                        <th>Propietario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Las mascotas se cargarán aquí con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Sección para agregar mascota -->
+        <div id="agregar-mascota" class="form-container">
+            <h2>Registrar Nueva Mascota Exótica</h2>
+            <form id="form-mascota">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" required>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="changeSpeciesTab('reptiles')">Reptiles</div>
+                    <div class="tab" onclick="changeSpeciesTab('aves')">Aves</div>
+                    <div class="tab" onclick="changeSpeciesTab('mamiferos')">Mamíferos</div>
+                    <div class="tab" onclick="changeSpeciesTab('otros')">Otros</div>
+                </div>
+                
+                <div id="reptiles" class="tab-content active">
+                    <label for="especie-reptil">Especie (Reptil):</label>
+                    <select id="especie-reptil">
+                        <option value="">Seleccione...</option>
+                        <option value="serpiente">Serpiente</option>
+                        <option value="lagarto">Lagarto</option>
+                        <option value="tortuga">Tortuga</option>
+                        <option value="gecko">Gecko</option>
+                        <option value="iguana">Iguana</option>
+                        <option value="camaleon">Camaleón</option>
+                        <option value="otro-reptil">Otro reptil</option>
+                    </select>
+                </div>
+                
+                <div id="aves" class="tab-content">
+                    <label for="especie-ave">Especie (Ave):</label>
+                    <select id="especie-ave">
+                        <option value="">Seleccione...</option>
+                        <option value="loro">Loro</option>
+                        <option value="cacatua">Cacatúa</option>
+                        <option value="canario">Canario</option>
+                        <option value="aguila">Águila</option>
+                        <option value="buhó">Búho</option>
+                        <option value="otro-ave">Otra ave</option>
+                    </select>
+                </div>
+                
+                <div id="mamiferos" class="tab-content">
+                    <label for="especie-mamifero">Especie (Mamífero):</label>
+                    <select id="especie-mamifero">
+                        <option value="">Seleccione...</option>
+                        <option value="erizo">Erizo</option>
+                        <option value="hurón">Hurón</option>
+                        <option value="conejo">Conejo</option>
+                        <option value="ardilla">Ardilla</option>
+                        <option value="mapache">Mapache</option>
+                        <option value="otro-mamifero">Otro mamífero</option>
+                    </select>
+                </div>
+                
+                <div id="otros" class="tab-content">
+                    <label for="especie-otro">Especie:</label>
+                    <select id="especie-otro">
+                        <option value="">Seleccione...</option>
+                        <option value="anfibio">Anfibio</option>
+                        <option value="pez">Pez</option>
+                        <option value="invertebrado">Invertebrado</option>
+                        <option value="otro-exotico">Otro exótico</option>
+                    </select>
+                </div>
+                
+                <label for="raza">Raza o variedad (opcional):</label>
+                <input type="text" id="raza">
+                
+                <label for="fecha-nacimiento">Fecha de Nacimiento/Adquisición (opcional):</label>
+                <input type="date" id="fecha-nacimiento">
+                
+                <label for="propietario">Nombre del Propietario:</label>
+                <input type="text" id="propietario" required>
+                
+                <label for="telefono">Teléfono de Contacto:</label>
+                <input type="tel" id="telefono" required>
+                
+                <label for="requerimientos">Requerimientos Especiales:</label>
+                <textarea id="requerimientos" rows="3" placeholder="Temperatura ideal, humedad, dieta especial, etc."></textarea>
+                
+                <button type="submit">Guardar Mascota</button>
+            </form>
+        </div>
+        
+        <!-- Sección de recordatorios -->
+        <div id="recordatorios" class="form-container">
+            <h2>Recordatorios Médicos</h2>
+            <table id="tabla-recordatorios">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mascota</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los recordatorios se cargarán aquí con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Sección para agregar recordatorio -->
+        <div id="agregar-recordatorio" class="form-container">
+            <h2>Agregar Nuevo Recordatorio</h2>
+            <form id="form-recordatorio">
+                <label for="mascota-id">Mascota:</label>
+                <select id="mascota-id" required>
+                    <option value="">Seleccione una mascota...</option>
+                    <!-- Las mascotas se cargarán aquí con JavaScript -->
+                </select>
+                
+                <label for="tipo">Tipo de Recordatorio:</label>
+                <select id="tipo" required>
+                    <option value="">Seleccione...</option>
+                    <option value="vacuna">Vacuna</option>
+                    <option value="consulta">Consulta Médica</option>
+                    <option value="desparasitacion">Desparasitación</option>
+                    <option value="cirugia">Cirugía/Procedimiento</option>
+                    <option value="dieta">Control de Dieta</option>
+                    <option value="habitat">Mantenimiento de Hábitat</option>
+                    <option value="otro">Otro</option>
+                </select>
+                
+                <label for="descripcion">Descripción:</label>
+                <input type="text" id="descripcion" placeholder="Ej: Vacuna contra enfermedad X, Cambio de sustrato, etc." required>
+                
+                <label for="fecha">Fecha del Evento:</label>
+                <input type="date" id="fecha" required>
+                
+                <label for="fecha-proximo">Próxima Fecha (opcional):</label>
+                <input type="date" id="fecha-proximo">
+                
+                <label for="notas">Notas Adicionales (opcional):</label>
+                <textarea id="notas" rows="3" placeholder="Detalles específicos, dosis, materiales necesarios, etc."></textarea>
+                
+                <div class="special-requirements" id="requerimientos-mascota" style="display: none;">
+                    <strong>Requerimientos especiales de esta mascota:</strong>
+                    <div id="requerimientos-texto"></div>
+                </div>
+                
+                <button type="submit">Guardar Recordatorio</button>
+            </form>
+        </div>
+        
+        <!-- Sección de próximos eventos -->
+        <div id="proximos-eventos" class="form-container">
+            <h2>Próximos Eventos</h2>
+            <div class="tabs">
+                <div class="tab active" onclick="changeEventTab('vacunas')">Vacunas</div>
+                <div class="tab" onclick="changeEventTab('desparasitaciones')">Desparasitaciones</div>
+                <div class="tab" onclick="changeEventTab('habitats')">Mantenimiento Hábitats</div>
+                <div class="tab" onclick="changeEventTab('todos')">Todos</div>
+            </div>
+            
+            <div id="vacunas" class="tab-content active">
+                <table id="tabla-vacunas">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Especie</th>
+                            <th>Vacuna</th>
+                            <th>Próxima Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div id="desparasitaciones" class="tab-content">
+                <table id="tabla-desparasitaciones">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Especie</th>
+                            <th>Tratamiento</th>
+                            <th>Próxima Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div id="habitats" class="tab-content">
+                <table id="tabla-habitats">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Especie</th>
+                            <th>Mantenimiento</th>
+                            <th>Próxima Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div id="todos" class="tab-content">
+                <table id="tabla-todos-eventos">
+                    <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Especie</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Próxima Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos simulada usando localStorage
+        const db = {
+            mascotas: JSON.parse(localStorage.getItem('mascotas_exoticas')) || [],
+            recordatorios: JSON.parse(localStorage.getItem('recordatorios_exoticos')) || [],
+            
+            saveMascotas: function() {
+                localStorage.setItem('mascotas_exoticas', JSON.stringify(this.mascotas));
+            },
+            
+            saveRecordatorios: function() {
+                localStorage.setItem('recordatorios_exoticos', JSON.stringify(this.recordatorios));
+            },
+            
+            addMascota: function(mascota) {
+                mascota.id = this.mascotas.length > 0 
+                    ? Math.max(...this.mascotas.map(m => m.id)) + 1 
+                    : 1;
+                this.mascotas.push(mascota);
+                this.saveMascotas();
+                return mascota;
+            },
+            
+            addRecordatorio: function(recordatorio) {
+                recordatorio.id = this.recordatorios.length > 0 
+                    ? Math.max(...this.recordatorios.map(r => r.id)) + 1 
+                    : 1;
+                recordatorio.completado = false;
+                this.recordatorios.push(recordatorio);
+                this.saveRecordatorios();
+                return recordatorio;
+            },
+            
+            completeRecordatorio: function(id) {
+                const recordatorio = this.recordatorios.find(r => r.id === id);
+                if (recordatorio) {
+                    recordatorio.completado = true;
+                    this.saveRecordatorios();
+                }
+            },
+            
+            deleteMascota: function(id) {
+                this.mascotas = this.mascotas.filter(m => m.id !== id);
+                // También eliminamos sus recordatorios
+                this.recordatorios = this.recordatorios.filter(r => r.mascota_id !== id);
+                this.saveMascotas();
+                this.saveRecordatorios();
+            }
+        };
+
+        // Funciones para mostrar/ocultar secciones
+        function showSection(sectionId) {
+            document.querySelectorAll('.form-container').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Actualizar las vistas necesarias
+            if (sectionId === 'mascotas') displayMascotas();
+            if (sectionId === 'recordatorios') displayRecordatorios();
+            if (sectionId === 'proximos-eventos') displayProximosEventos();
+        }
+
+        // Cambiar pestañas de especies
+        function changeSpeciesTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Cambiar pestañas de eventos
+        function changeEventTab(tabId) {
+            document.querySelectorAll('#proximos-eventos .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('#proximos-eventos .tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Cargar mascotas en el select de recordatorios
+        function loadMascotasForSelect() {
+            const select = document.getElementById('mascota-id');
+            select.innerHTML = '<option value="">Seleccione una mascota...</option>';
+            
+            db.mascotas.forEach(mascota => {
+                const option = document.createElement('option');
+                option.value = mascota.id;
+                option.textContent = `${mascota.nombre} (${getEspecieDisplay(mascota)})`;
+                option.dataset.especieTipo = mascota.especieTipo;
+                select.appendChild(option);
+            });
+            
+            // Evento para mostrar requerimientos especiales al seleccionar mascota
+            select.addEventListener('change', function() {
+                const mascotaId = parseInt(this.value);
+                const mascota = db.mascotas.find(m => m.id === mascotaId);
+                const requerimientosDiv = document.getElementById('requerimientos-mascota');
+                const requerimientosTexto = document.getElementById('requerimientos-texto');
+                
+                if (mascota && mascota.requerimientos) {
+                    requerimientosTexto.textContent = mascota.requerimientos;
+                    requerimientosDiv.style.display = 'block';
+                } else {
+                    requerimientosDiv.style.display = 'none';
+                }
+            });
+        }
+
+        // Obtener el icono y clase CSS según el tipo de especie
+        function getSpeciesIconAndClass(especieTipo) {
+            const icons = {
+                'reptil': '🦎',
+                'ave': '🦜',
+                'mamifero': '🐹',
+                'anfibio': '🐸',
+                'pez': '🐠',
+                'invertebrado': '🦂',
+                'other': '❓'
+            };
+            
+            const types = {
+                'reptil': 'reptil',
+                'ave': 'ave',
+                'mamifero': 'mamifero',
+                'anfibio': 'anfibio',
+                'pez': 'pez',
+                'invertebrado': 'invertebrado',
+                'other': 'other'
+            };
+            
+            // Determinar el tipo basado en la especie
+            let tipo = 'other';
+            if (especieTipo.includes('serpiente') || especieTipo.includes('lagarto') || 
+                especieTipo.includes('tortuga') || especieTipo.includes('gecko') || 
+                especieTipo.includes('iguana') || especieTipo.includes('camaleon') || 
+                especieTipo.includes('reptil')) {
+                tipo = 'reptil';
+            } else if (especieTipo.includes('loro') || especieTipo.includes('cacatua') || 
+                      especieTipo.includes('canario') || especieTipo.includes('aguila') || 
+                      especieTipo.includes('buhó') || especieTipo.includes('ave')) {
+                tipo = 'ave';
+            } else if (especieTipo.includes('erizo') || especieTipo.includes('hurón') || 
+                      especieTipo.includes('conejo') || especieTipo.includes('ardilla') || 
+                      especieTipo.includes('mapache') || especieTipo.includes('mamifero')) {
+                tipo = 'mamifero';
+            } else if (especieTipo.includes('anfibio')) {
+                tipo = 'anfibio';
+            } else if (especieTipo.includes('pez')) {
+                tipo = 'pez';
+            } else if (especieTipo.includes('invertebrado')) {
+                tipo = 'invertebrado';
+            }
+            
+            return {
+                icon: icons[tipo] || icons['other'],
+                class: types[tipo] || types['other']
+            };
+        }
+
+        // Mostrar texto de especie formateado
+        function getEspecieDisplay(mascota) {
+            if (mascota.especieTipo === 'otro-reptil') return 'Otro reptil';
+            if (mascota.especieTipo === 'otro-ave') return 'Otra ave';
+            if (mascota.especieTipo === 'otro-mamifero') return 'Otro mamífero';
+            if (mascota.especieTipo === 'otro-exotico') return 'Otro exótico';
+            return mascota.especieTipo;
+        }
+
+        // Mostrar todas las mascotas
+        function displayMascotas() {
+            const tbody = document.querySelector('#tabla-mascotas tbody');
+            tbody.innerHTML = '';
+            
+            if (db.mascotas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No hay mascotas registradas</td></tr>';
+                return;
+            }
+            
+            db.mascotas.forEach(mascota => {
+                const { icon, class: especieClass } = getSpeciesIconAndClass(mascota.especieTipo);
+                const tr = document.createElement('tr');
+                
+                // Calcular edad aproximada si hay fecha de nacimiento
+                let edad = '-';
+                if (mascota.fecha_nacimiento) {
+                    const nacimiento = new Date(mascota.fecha_nacimiento);
+                    const hoy = new Date();
+                    const diff = hoy - nacimiento;
+                    const años = Math.floor(diff / (1000 * 60 * 60 * 24 * 365));
+                    const meses = Math.floor((diff % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24 * 30));
+                    
+                    edad = años > 0 ? `${años} año${años !== 1 ? 's' : ''}` : 
+                           meses > 0 ? `${meses} mes${meses !== 1 ? 'es' : ''}` : 'Recién nacido';
+                }
+                
+                tr.innerHTML = `
+                    <td>${mascota.id}</td>
+                    <td>${mascota.nombre}</td>
+                    <td><span class="badge badge-${especieClass}">${icon} ${getEspecieDisplay(mascota)}</span></td>
+                    <td>${mascota.raza || '-'}</td>
+                    <td>${edad}</td>
+                    <td>${mascota.propietario}</td>
+                    <td>
+                        <button onclick="deleteMascota(${mascota.id})" class="delete">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Mostrar todos los recordatorios
+        function displayRecordatorios() {
+            const tbody = document.querySelector('#tabla-recordatorios tbody');
+            tbody.innerHTML = '';
+            
+            if (db.recordatorios.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No hay recordatorios registrados</td></tr>';
+                return;
+            }
+            
+            // Ordenar por fecha (los más próximos primero)
+            const recordatoriosOrdenados = [...db.recordatorios].sort((a, b) => {
+                return new Date(a.fecha) - new Date(b.fecha);
+            });
+            
+            recordatoriosOrdenados.forEach(recordatorio => {
+                const mascota = db.mascotas.find(m => m.id === recordatorio.mascota_id);
+                const tipoBadgeClass = `badge-${recordatorio.tipo.replace(/[^a-z]/g, '')}`;
+                const { icon } = mascota ? getSpeciesIconAndClass(mascota.especieTipo) : { icon: '❓' };
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${recordatorio.id}</td>
+                    <td>${icon} ${mascota ? mascota.nombre : 'Mascota no encontrada'}</td>
+                    <td><span class="badge ${tipoBadgeClass}">${recordatorio.tipo}</span></td>
+                    <td>${recordatorio.descripcion}</td>
+                    <td>${formatDate(recordatorio.fecha)}</td>
+                    <td class="${recordatorio.completado ? 'status-completed' : 'status-pending'}">
+                        ${recordatorio.completado ? 'COMPLETADO' : 'PENDIENTE'}
+                    </td>
+                    <td>
+                        ${!recordatorio.completado ? 
+                            `<button onclick="completeRecordatorio(${recordatorio.id})" class="complete">Marcar completado</button>` : 
+                            ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Mostrar próximos eventos
+        function displayProximosEventos() {
+            const proximosEventos = db.recordatorios
+                .filter(r => r.fecha_proximo && !r.completado)
+                .sort((a, b) => new Date(a.fecha_proximo) - new Date(b.fecha_proximo));
+            
+            // Vacunas
+            const tbodyVacunas = document.querySelector('#tabla-vacunas tbody');
+            tbodyVacunas.innerHTML = '';
+            const vacunas = proximosEventos.filter(r => r.tipo === 'vacuna');
+            displayEventosEnTabla(vacunas, tbodyVacunas);
+            
+            // Desparasitaciones
+            const tbodyDesparasitaciones = document.querySelector('#tabla-desparasitaciones tbody');
+            tbodyDesparasitaciones.innerHTML = '';
+            const desparasitaciones = proximosEventos.filter(r => r.tipo === 'desparasitacion');
+            displayEventosEnTabla(desparasitaciones, tbodyDesparasitaciones);
+            
+            // Hábitats
+            const tbodyHabitats = document.querySelector('#tabla-habitats tbody');
+            tbodyHabitats.innerHTML = '';
+            const habitats = proximosEventos.filter(r => r.tipo === 'habitat');
+            displayEventosEnTabla(habitats, tbodyHabitats);
+            
+            // Todos los eventos
+            const tbodyTodos = document.querySelector('#tabla-todos-eventos tbody');
+            tbodyTodos.innerHTML = '';
+            displayEventosEnTabla(proximosEventos, tbodyTodos, true);
+        }
+        
+        // Función auxiliar para mostrar eventos en tablas
+        function displayEventosEnTabla(eventos, tbody, mostrarTipo = false) {
+            if (eventos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="' + (mostrarTipo ? 5 : 4) + '">No hay eventos próximos</td></tr>';
+                return;
+            }
+            
+            eventos.forEach(evento => {
+                const mascota = db.mascotas.find(m => m.id === evento.mascota_id);
+                const { icon } = mascota ? getSpeciesIconAndClass(mascota.especieTipo) : { icon: '❓' };
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${icon} ${mascota ? mascota.nombre : 'Mascota no encontrada'}</td>
+                    <td>${mascota ? getEspecieDisplay(mascota) : '-'}</td>
+                    ${mostrarTipo ? `<td><span class="badge badge-${evento.tipo.replace(/[^a-z]/g, '')}">${evento.tipo}</span></td>` : ''}
+                    <td>${evento.descripcion}</td>
+                    <td>${formatDate(evento.fecha_proximo)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Formatear fecha para mostrar
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        // Manejar formulario de mascota
+        document.getElementById('form-mascota').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Determinar qué especie fue seleccionada
+            let especieTipo = '';
+            if (document.getElementById('reptiles').classList.contains('active')) {
+                especieTipo = document.getElementById('especie-reptil').value;
+            } else if (document.getElementById('aves').classList.contains('active')) {
+                especieTipo = document.getElementById('especie-ave').value;
+            } else if (document.getElementById('mamiferos').classList.contains('active')) {
+                especieTipo = document.getElementById('especie-mamifero').value;
+            } else {
+                especieTipo = document.getElementById('especie-otro').value;
+            }
+            
+            if (!especieTipo) {
+                alert('Por favor seleccione una especie');
+                return;
+            }
+            
+            const mascota = {
+                nombre: document.getElementById('nombre').value,
+                especieTipo: especieTipo,
+                raza: document.getElementById('raza').value || null,
+                fecha_nacimiento: document.getElementById('fecha-nacimiento').value || null,
+                propietario: document.getElementById('propietario').value,
+                telefono: document.getElementById('telefono').value,
+                requerimientos: document.getElementById('requerimientos').value || null
+            };
+            
+            db.addMascota(mascota);
+            this.reset();
+            displayMascotas();
+            loadMascotasForSelect();
+            showSection('mascotas');
+            alert('Mascota exótica registrada con éxito!');
+        });
+
+        // Manejar formulario de recordatorio
+        document.getElementById('form-recordatorio').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const recordatorio = {
+                mascota_id: parseInt(document.getElementById('mascota-id').value),
+                tipo: document.getElementById('tipo').value,
+                descripcion: document.getElementById('descripcion').value,
+                fecha: document.getElementById('fecha').value,
+                fecha_proximo: document.getElementById('fecha-proximo').value || null,
+                notas: document.getElementById('notas').value || null
+            };
+            
+            db.addRecordatorio(recordatorio);
+            this.reset();
+            document.getElementById('requerimientos-mascota').style.display = 'none';
+            displayRecordatorios();
+            displayProximosEventos();
+            showSection('recordatorios');
+            alert('Recordatorio agregado con éxito!');
+        });
+
+        // Funciones para acciones
+        function completeRecordatorio(id) {
+            if (confirm('¿Marcar este recordatorio como completado?')) {
+                db.completeRecordatorio(id);
+                displayRecordatorios();
+                displayProximosEventos();
+            }
+        }
+
+        function deleteMascota(id) {
+            const mascota = db.mascotas.find(m => m.id === id);
+            if (mascota && confirm(`¿Eliminar a ${mascota.nombre} (${getEspecieDisplay(mascota)}) y todos sus recordatorios?`)) {
+                db.deleteMascota(id);
+                displayMascotas();
+                displayRecordatorios();
+                displayProximosEventos();
+                loadMascotasForSelect();
+            }
+        }
+
+        // Inicializar la aplicación
+        window.onload = function() {
+            displayMascotas();
+            displayRecordatorios();
+            displayProximosEventos();
+            loadMascotasForSelect();
+        };
+    </script>
+</body>
+</html>
